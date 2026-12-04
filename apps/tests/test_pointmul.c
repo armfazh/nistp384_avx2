@@ -18,13 +18,16 @@
 
 void BN_to_str_bytes(uint8_t *str_num, BIGNUM *n)
 {
-	int i;
+	size_t i;
 	uint8_t tmp;
-	uint8_t end = BN_num_bytes(n);
+	size_t end = (size_t)BN_num_bytes(n);
+    if (end > SIZE_STR_BYTES) {
+        end = SIZE_STR_BYTES;
+    }
 
 	BN_bn2bin(n,str_num);
 
-	for(i=0;i<(end+1)/2 ;i++)
+	for(i=0;i<end/2 ;i++)
 	{
 		tmp  = str_num[i];
 		str_num[i] = str_num[end-i-1];
@@ -41,7 +44,7 @@ void to_point(Point_XY_1way * P,const EC_GROUP*ec_group, EC_POINT * OSSL_P)
 	Element_1w_H0H7 x,y;
 	BIGNUM * Px = BN_new();
 	BIGNUM * Py = BN_new();
-	EC_POINT_get_affine_coordinates_GFp(ec_group,OSSL_P,Px,Py,NULL);
+	EC_POINT_get_affine_coordinates(ec_group,OSSL_P,Px,Py,NULL);
 	BN_to_str_bytes(str_x, Px);
 	BN_to_str_bytes(str_y, Py);
 	str_bytes_To_Element_1w_h0h7(x,str_x);
@@ -69,7 +72,7 @@ int compare_point(const EC_GROUP * ec_group, const EC_POINT * P , Point_XY_1way 
 	deinterleave(Qx,Qy,Q->XY);
 	Element_1w_h0h7_To_str_bytes(sQx,Qx);
 	Element_1w_h0h7_To_str_bytes(sQy,Qy);
-	EC_POINT_get_affine_coordinates_GFp(ec_group,P,Px,Py,NULL);
+	EC_POINT_get_affine_coordinates(ec_group,P,Px,Py,NULL);
 
 	ret = compare_element(Px,sQx) | compare_element(Py,sQy);
 	BN_free(Px);
@@ -86,8 +89,7 @@ void test_ecc()
 
 	getGenerator(&G);
 	getGenerator(&P);
-	EC_KEY * ec_key = EC_KEY_new_by_curve_name(P384);
-	const EC_GROUP * ec_group = EC_KEY_get0_group(ec_key);
+	EC_GROUP *ec_group = EC_GROUP_new_by_curve_name_ex(NULL, NULL, P384);
 	EC_POINT * OSSL_G  = EC_POINT_new(ec_group);
 	EC_POINT * OSSL_2G = EC_POINT_new(ec_group);
 	EC_POINT * OSSL_3G = EC_POINT_new(ec_group);
@@ -166,7 +168,6 @@ void test_ecc()
 	printf(" %ld %s\n",cnt , cnt == TEST_TIMES? "OK" : "FAIL" );
 	EC_POINT_free(OSSL_2G);
 	EC_POINT_free(OSSL_3G);
-	EC_KEY_free(ec_key);
 }
 
 void test_pointmul()
@@ -176,8 +177,7 @@ void test_pointmul()
 
 	Point_XY_1way P,kG;
 
-	EC_KEY * ec_key = EC_KEY_new_by_curve_name(P384);
-	const EC_GROUP * ec_group = EC_KEY_get0_group(ec_key);
+	EC_GROUP *ec_group = EC_GROUP_new_by_curve_name_ex(NULL, NULL, P384);
 	BIGNUM * ec_order = BN_new();
 	EC_GROUP_get_order(ec_group,ec_order,NULL);
 
@@ -287,5 +287,4 @@ void test_pointmul()
 	BN_free(k);
 	BN_free(k1);
 	BN_free(ec_order);
-	EC_KEY_free(ec_key);
 }

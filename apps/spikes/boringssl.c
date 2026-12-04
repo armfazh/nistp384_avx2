@@ -1,6 +1,9 @@
 //
 // Created by armfazh on 6/15/16.
 //
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
 #include <openssl/ec.h>
 #include <openssl/ecdh.h>
 #include <openssl/sha.h>
@@ -10,7 +13,6 @@
 #include <openssl/objects.h>
 #include "../bench/clocks.h"
 
-#define P256 NID_X9_62_prime256v1
 #define P384 NID_secp384r1
 static void *KDF1_SHA1(const void *in, size_t inlen, void *out, size_t *outlen)
 	{
@@ -25,28 +27,12 @@ static void *KDF1_SHA1(const void *in, size_t inlen, void *out, size_t *outlen)
 #endif	/* OPENSSL_NO_SHA */
 	}
 
-void print_point_proy(const EC_GROUP*ec_group, const EC_POINT*P)
-{
-	BIGNUM *x = BN_new();
-	BIGNUM *y = BN_new();
-	BIGNUM *z = BN_new();
-
-	//if (EC_POINT_get_Jprojective_coordinates_GFp(ec_group, P, x, y,z, NULL))
-	{
-		printf("x: ");	BN_print_fp(stdout, x);	printf("\n");
-		printf("y: ");	BN_print_fp(stdout, y);	printf("\n");
-		printf("z: ");	BN_print_fp(stdout, z);	printf("\n");
-	}
-	BN_free(x);
-	BN_free(y);
-	BN_free(z);
-}
 void print_point_affine(const EC_GROUP*ec_group, const EC_POINT*P)
 {
 	BIGNUM *x = BN_new();
 	BIGNUM *y = BN_new();
 
-	if (EC_POINT_get_affine_coordinates_GFp(ec_group, P, x, y, NULL))
+	if (EC_POINT_get_affine_coordinates(ec_group, P, x, y, NULL))
 	{
 		printf("x: ");	BN_print_fp(stdout, x);	printf("\n");
 		printf("y: ");	BN_print_fp(stdout, y);	printf("\n");
@@ -72,11 +58,10 @@ int main()
 	EC_KEY   * ec_key;
 	BIGNUM   * ec_order = BN_new();
 
-	printf("OpenSSL version: %s\n", SSLeay_version(SSLEAY_VERSION));
-	printf("compiled with: %s\n", SSLeay_version(SSLEAY_CFLAGS));
-	printf("built on: %s\n", SSLeay_version(SSLEAY_BUILT_ON));
-	printf("located on: %s\n", SSLeay_version(SSLEAY_DIR));
-	printf("OpenSSL FIPS: %s\n", FIPS_mode()?"On":"Off");
+	printf("BoringSSL version: %s\n", OpenSSL_version(SSLEAY_VERSION));
+	printf("compiled with: %s\n", OpenSSL_version(SSLEAY_CFLAGS));
+	printf("built on: %s\n", OpenSSL_version(SSLEAY_BUILT_ON));
+	printf("located on: %s\n", OpenSSL_version(SSLEAY_DIR));
 
 //	printf("ECC Key type: %s\n", OBJ_nid2sn(P384));
 	ec_key = EC_KEY_new_by_curve_name(P384);
@@ -111,7 +96,6 @@ int main()
 	EC_POINT_mul(ec_group,kG,k,NULL,NULL,NULL);
 
 	printf("kG: \n");
-	print_point_proy(ec_group,kG);
 	print_point_affine(ec_group,kG);
 
 	//if(EC_GROUP_have_precompute_mult(ec_group) == 0)
@@ -120,8 +104,10 @@ int main()
 
 	EC_KEY_generate_key(ec_key);
 	EC_KEY_generate_key(alice_key);
+#ifndef OPENSSL_IS_BORINGSSL
 	EC_KEY_set_asn1_flag(ec_key, OPENSSL_EC_NAMED_CURVE);
 	EC_KEY_set_asn1_flag(alice_key, OPENSSL_EC_NAMED_CURVE);
+#endif
 	unsigned char *shared_secret;
 	int field_size = EC_GROUP_get_degree(ec_group);
 	int size = (field_size+7)/8;
@@ -131,7 +117,9 @@ int main()
 	print_str_bytes(shared_secret);
 
 	ECDSA_SIG *sig=NULL;
-	uint8_t message[128];
+	uint8_t message[128] = {0};
+	uint8_t digest[SHA384_DIGEST_LENGTH];
+	SHA384(message, sizeof(message), digest);
 	long BENCH=100;
 
 	BN_CTX *ctx = BN_CTX_new();
@@ -183,14 +171,14 @@ int main()
 	);
 	printf("ECDSA Sign:\n");
 	CLOCKS(
-			sig = ECDSA_do_sign(message,128,ec_key);
+			sig = ECDSA_do_sign(digest, sizeof(digest), ec_key);
 			ECDSA_SIG_free(sig);
 	);
 
-	printf("ECDSA Sign:\n");
+	printf("ECDSA Verify:\n");
 	CLOCKS_RANDOM(
-			sig = ECDSA_do_sign(message,128,ec_key),
-			ECDSA_do_verify(message, 128, sig, ec_key);
+			sig = ECDSA_do_sign(digest, sizeof(digest), ec_key),
+			ECDSA_do_verify(digest, sizeof(digest), sig, ec_key);
 	);
 	ECDSA_SIG_free(sig);
 
@@ -198,8 +186,12 @@ int main()
 	free(shared_secret);
 	BN_free(n);
 	BN_free(m);
+	BN_free(k);
+	BN_free(ec_order);
+	EC_POINT_free(kG);
 	EC_POINT_free(_2G);
 	EC_POINT_free(_3G);
+	EC_KEY_free(alice_key);
 	EC_KEY_free(ec_key);
 	return i;
 }

@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8.4)
+cmake_minimum_required(VERSION 3.13.5)
 project(nistp384_avx2)
 
 include_directories(./include)
@@ -11,8 +11,8 @@ set(SRC ./src)
 set(BORINGSSL_PATH /home/armfazh/Downloads/boringssl)
 enable_language(ASM-ATT)
 
-set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -Wall -Wextra -I./include -O3 -march=native -mtune=native")
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wall -Wextra -O3 -march=native -mtune=native -flto -lm ")
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -Wall -Werror -Wextra -I./include -O3 -march=native -mtune=native")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wall -Werror -Wextra -O3 -march=native -mtune=native -flto -lm ")
 
 add_library(${TARGET} STATIC
 		${SRC}/str_bytes.c include/str_bytes.h
@@ -43,10 +43,10 @@ add_executable(tests
 
 
 add_executable(main apps/spikes/main.c ${SRC}/random.c include/random.h)
-add_executable(openssl apps/spikes/openssl.c ${SRC}/random.c apps/bench/clocks.c apps/bench/clocks.h)
-add_executable(boringssl apps/spikes/boringssl.c ${SRC}/random.c apps/bench/clocks.c apps/bench/clocks.h)
-add_executable(mbed apps/spikes/mbed.c ${SRC}/random.c apps/bench/clocks.c apps/bench/clocks.h)
-add_executable(nettle_code apps/spikes/nettle.c ${SRC}/random.c apps/bench/clocks.c apps/bench/clocks.h)
+add_executable(openssl EXCLUDE_FROM_ALL apps/spikes/openssl.c ${SRC}/random.c apps/bench/clocks.c apps/bench/clocks.h)
+add_executable(boringssl EXCLUDE_FROM_ALL apps/spikes/boringssl.c ${SRC}/random.c apps/bench/clocks.c apps/bench/clocks.h)
+add_executable(mbed EXCLUDE_FROM_ALL apps/spikes/mbed.c ${SRC}/random.c apps/bench/clocks.c apps/bench/clocks.h)
+add_executable(nettle_code EXCLUDE_FROM_ALL apps/spikes/nettle.c ${SRC}/random.c apps/bench/clocks.c apps/bench/clocks.h)
 
 target_link_libraries(
 		bench
