@@ -19,6 +19,8 @@ If you use this code or reference its techniques in academic work, please cite t
 }
 ```
 
+For details, [know more info](https://armfazh.github.io/publications/faz_sbseg2016/).
+
 ---
 
 ## Overview
