@@ -1,3 +1,6 @@
+/* Copyright (c) 2016 Armando Faz-Hernandez */
+/* SPDX-License-Identifier: BSD-3-Clause */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include "random.h"

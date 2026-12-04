@@ -1,3 +1,6 @@
+/* Copyright (c) 2016 Armando Faz-Hernandez */
+/* SPDX-License-Identifier: BSD-3-Clause */
+
 #ifndef _CLOCKS_H_
 #define _CLOCKS_H_
 

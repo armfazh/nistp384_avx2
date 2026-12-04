@@ -1,3 +1,6 @@
+/* Copyright (c) 2016 Armando Faz-Hernandez */
+/* SPDX-License-Identifier: BSD-3-Clause */
+
 #ifndef _STR_BYTES_H_ /* _STR_BYTES_H_ */
 #define _STR_BYTES_H_
 

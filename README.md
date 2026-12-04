@@ -72,4 +72,4 @@ make
 
 ## License
 
-See the [LICENSE](./LICENSE) file in the repository for licensing details.
+Licensed under BSD-3-clause. See the [LICENSE](./LICENSE) file in the repository for licensing details.

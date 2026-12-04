@@ -1,3 +1,6 @@
+/* Copyright (c) 2016 Armando Faz-Hernandez */
+/* SPDX-License-Identifier: BSD-3-Clause */
+
 #include "clocks.h"
 #include <sys/time.h>
 #include <time.h>

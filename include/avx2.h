@@ -1,3 +1,6 @@
+/* Copyright (c) 2016 Armando Faz-Hernandez */
+/* SPDX-License-Identifier: BSD-3-Clause */
+
 #ifndef _AVX2_H_ /* _AVX2_H_ */
 #define _AVX2_H_
 

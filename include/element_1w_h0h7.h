@@ -1,3 +1,6 @@
+/* Copyright (c) 2016 Armando Faz-Hernandez */
+/* SPDX-License-Identifier: BSD-3-Clause */
+
 #ifndef NISTP384_AVX2_ELEMENT_1W_H
 #define NISTP384_AVX2_ELEMENT_1W_H
 

@@ -1,3 +1,6 @@
+/* Copyright (c) 2016 Armando Faz-Hernandez */
+/* SPDX-License-Identifier: BSD-3-Clause */
+
 #ifndef _NISTP384_AVX2_POINTMUL_H_
 #define _NISTP384_AVX2_POINTMUL_H_
 

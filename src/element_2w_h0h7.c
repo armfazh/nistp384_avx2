@@ -1,3 +1,6 @@
+/* Copyright (c) 2016 Armando Faz-Hernandez */
+/* SPDX-License-Identifier: BSD-3-Clause */
+
 #include "element_2w_h0h7.h"
 #include "element_1w_h0h7.h"
 
