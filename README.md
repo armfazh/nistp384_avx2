@@ -8,7 +8,7 @@ This repository accompanies the research paper **"Speeding up Elliptic Curve Cry
 If you use this code or reference its techniques in academic work, please cite the SBSeg 2016 paper:
 
 ```bibtex
-@inproceedings{fazLopez_p384,
+@inproceedings{FazLopez_p384,
   author    = {Armando Faz-Hern{\'a}ndez and Julio L{\'o}pez},
   title     = {Speeding up Elliptic Curve Cryptography on the P-384 Curve},
   booktitle = {Anais do XVI Simp{\'o}sio Brasileiro em Seguran{\c{c}}a da Informa{\c{c}}{\~a}o e de Sistemas Computacionais (SBSeg 2016)},
@@ -25,23 +25,18 @@ For details, [know more info](https://armfazh.github.io/publications/faz_sbseg20
 
 ## Overview
 
-The **P-384** elliptic curve is standardized by ANSI and NIST and operates over the prime field $\mathbb{F}_{p_{384}}$, where:
+The **P-384** elliptic curve is standardized by ANSI and NIST and operates over the prime field GF($p_{384}$), where:
 
 $$p_{384} = 2^{384} - 2^{128} - 2^{96} + 2^{32} - 1$$
 
-While widely used in cryptographic protocols, P-384 arithmetic is often slower than needed in standard implementations. This project explores vectorizing field and curve operations with AVX2 instructions, including complete addition formulas for the P-384 Weierstrass curve and $\omega$-NAF scalar multiplication tuning,
-achieving reported speedups on Skylake microarchitecture over OpenSSL for ECDSA signatures (~15%) and ECDH (~40%).
+While widely used in cryptographic protocols, P-384 arithmetic is often slower than needed in standard implementations. This project explores 
 
----
-
-## Repository Structure
-
-* `apps/` — Benchmarking utilities (such as point addition and point doubling benchmarks).
-* `include/` — Public and internal header files.
-* `src/` — Core C/C++ implementation of field and elliptic curve operations.
-* `doc/` — Documentation and mathematical notes.
-* `Makefile`, `common.mk`, `CMakeLists.txt` — Build system configuration.
-* `get_omega.sh` — Helper script for selecting optimal $\omega$-NAF parameters.
+* Vectorizing field and curve operations with AVX2 instructions, 
+* Two-way complete addition formulas
+* Faster tnan OpenSSL and BoringSSL
+* Speedups on Skylake microarchitecture over OpenSSL for 
+** ECDSA signatures ~15% faster 
+** ECDH ~40% faster.
 
 ---
 
@@ -69,6 +64,17 @@ cmake ..
 make
 
 ```
+
+---
+
+## Repository Structure
+
+* `apps/` — Benchmarking utilities (such as point addition and point doubling benchmarks).
+* `include/` — Public and internal header files.
+* `src/` — Core C/C++ implementation of field and elliptic curve operations.
+* `doc/` — Documentation and mathematical notes.
+* `Makefile`, `common.mk`, `CMakeLists.txt` — Build system configuration.
+* `get_omega.sh` — Helper script for selecting optimal $\omega$-NAF parameters.
 
 ---
 

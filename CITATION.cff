@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark suite, please cite the following paper and repository."
+title: "Speeding up Elliptic Curve Cryptography on the P-384 Curve"
+type: software
+authors:
+  - family-names: "Faz-Hernandez"
+    given-names: "Armando"
+  - family-names: "López"
+    given-names: "Julio"
+repository-code: "https://github.com/armfazh/nistp384_avx2"
+license: BSD-3-Clause
+preferred-citation:
+  type: conference-paper
+  title: "Speeding up Elliptic Curve Cryptography on the P-384 Curve"
+  authors:
+    - family-names: "Faz-Hernandez"
+      given-names: "Armando"
+    - family-names: "López"
+      given-names: "Julio"
+  year: 2016
+  start: 170
+  end: 183
+  doi: "10.5753/sbseg.2016.19306"
+  collection-title: "Anais do XVI Simpósio Brasileiro em Segurança da Informação e de Sistemas Computacionais (SBSeg 2016)"
+  publisher:
+    name: "Sociedade Brasileira de Computação -- SBC"
